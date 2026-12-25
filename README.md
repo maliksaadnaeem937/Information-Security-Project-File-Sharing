@@ -1,5 +1,10 @@
 # Secure File Sharing System
 
+![files preview](preview.png)
+
+In **My files**, search by filename and sort the current list by upload date, name or size. Clear the search to restore the full list. The screenshot uses fictional file metadata in a component test.
+
+
 A secure web-based file sharing platform built incrementally with **FastAPI** (backend) and **Next.js** (frontend).
 
 ## Current Progress: Complete (Backend + Frontend Phase 1 & Phase 2)

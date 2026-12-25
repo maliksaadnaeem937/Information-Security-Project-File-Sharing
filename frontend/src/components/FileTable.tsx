@@ -30,6 +30,15 @@ export function FileTable({
   token: string;
   onDeleted: (fileId: string) => void;
 }) {
+  const [query, setQuery] = useState("");
+  const [order, setOrder] = useState("recent");
+  const visible = files.filter(item =>
+    item.filename.toLowerCase().includes(query.trim().toLowerCase())
+  ).sort((a,b) => {
+    if (order === "name") return a.filename.localeCompare(b.filename);
+    if (order === "size") return b.file_size - a.file_size;
+    return Date.parse(b.uploaded_at) - Date.parse(a.uploaded_at);
+  });
   const [busyId, setBusyId] = useState<string | null>(null);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
@@ -92,10 +101,21 @@ export function FileTable({
     <div className="rounded-xl border border-slate-800 bg-slate-900/60 overflow-hidden">
       <div className="px-5 py-4 border-b border-slate-800 flex items-center justify-between">
         <h2 className="text-base font-semibold text-white">
-          Encrypted Files ({files.length})
+          Encrypted files ({visible.length} of {files.length})
         </h2>
       </div>
 
+      <div className="flex flex-wrap gap-3 px-5 py-4">
+        <input className="flex-1 min-w-0 rounded-lg border border-slate-700 bg-slate-950 text-white px-4 py-2"
+          type="search" placeholder="Search by filename" aria-label="Search by filename"
+          value={query} onChange={e => { setQuery(e.target.value); setConfirmDeleteId(null); }} />
+        <select aria-label="Sort files" value={order} onChange={e => setOrder(e.target.value)}
+          className="rounded-lg border border-slate-700 bg-slate-950 text-white px-4 py-2">
+          <option value="recent">Newest first</option>
+          <option value="name">Filename A–Z</option>
+          <option value="size">Largest first</option>
+        </select>
+      </div>
       {statusError && (
         <div className="mx-5 mt-4 flex items-start gap-2 rounded-lg border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs text-rose-300">
           <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
@@ -110,7 +130,10 @@ export function FileTable({
         </div>
       )}
 
-      {files.length === 0 ? (
+      {files.length > 0 && !visible.length ? (
+        <p className="p-6 text-slate-300" role="status">No files match this name. <button type="button"
+          className="underline" onClick={() => setQuery("")}>Clear search</button></p>
+      ) : files.length === 0 ? (
         <div className="p-10 text-center text-sm text-slate-400">
           No encrypted files uploaded yet. Upload your first file above.
         </div>
@@ -128,7 +151,7 @@ export function FileTable({
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-800/80">
-              {files.map((item) => {
+              {visible.map((item) => {
                 const isBusy = busyId === item.file_id;
                 const confirming = confirmDeleteId === item.file_id;
                 return (
